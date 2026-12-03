@@ -60,7 +60,8 @@ class FixtureSocket {
         let body;
         let status = 200;
         if (controls.expired) { controls.expired = false; status = 401; body = { error: "session_expired", message: "Session expired" }; }
-        else if (path === "/api/settings/avatar") body = { avatar: null };
+        else if (path === "/api/settings/avatar" || path === "/api/settings/orchestrator/avatar") body = { avatar: null };
+        else if (path === "/api/settings/codex-usage") body = { usage: null };
         else if (path === "/api/settings/orchestrator") body = { settings: { name: "Orchestrator", customInstructions: "" } };
         else if (path.endsWith("/unread") || path.endsWith("/read")) body = { readState: { unreadCount: 0, unreadMessageIds: [] } };
         else if (path.startsWith("/api/projects")) body = { projects: [project] };

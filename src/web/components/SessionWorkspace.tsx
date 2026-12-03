@@ -579,7 +579,7 @@ function ChatComposer({ mode, connected, taskId, task, runState, hasPendingMessa
       } finally { sendingRef.current = false; setSending(false); }
     })();
   };
-  const addFiles = (files: File[]) => {
+  const addFiles = (files: File[], source?: "photos" | "files") => {
     if (!connected || busy) return;
     if (!files.length) return;
     const combined = [...attachments.map((item) => item.file), ...files];
@@ -592,7 +592,7 @@ function ChatComposer({ mode, connected, taskId, task, runState, hasPendingMessa
     setAttachments((current) => [...current, ...additions]);
     for (const item of additions) void api.uploadAttachment(mode, taskId, item.file, (progress) => {
       setAttachments((current) => current.map((entry) => entry.localId === item.localId ? { ...entry, progress } : entry));
-    }).then((attachment) => {
+    }, { source }).then((attachment) => {
       setAttachments((current) => current.map((entry) => entry.localId === item.localId ? { ...entry, attachment, progress: 100 } : entry));
     }).catch((error) => {
       const message = error instanceof Error ? error.message : "Upload failed";

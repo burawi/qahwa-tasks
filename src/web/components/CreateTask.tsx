@@ -119,7 +119,7 @@ export function CreateTask({ projects, connected = true, initialProjectId, onCan
     try {
       const attachment = await api.uploadAttachment("draft", draftId, item.file, progress => {
         if (!item.controller.signal.aborted) patchFile(item.id, { progress });
-      }, item.controller.signal);
+      }, { signal: item.controller.signal });
       if (item.controller.signal.aborted || !mounted.current || !filesRef.current.some(file => file.id === item.id)) {
         void api.removeAttachment(attachment.id).catch(() => undefined);
         return;

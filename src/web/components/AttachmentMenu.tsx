@@ -4,7 +4,7 @@ import "../attachment-menu.css";
 
 export function AttachmentMenu({ disabled, onFiles, qahwaId }: {
   disabled: boolean;
-  onFiles: (files: File[]) => void;
+  onFiles: (files: File[], source: "photos" | "files") => void;
   qahwaId?: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -81,8 +81,8 @@ export function AttachmentMenu({ disabled, onFiles, qahwaId }: {
     <button ref={trigger} className="attach-button" type="button" data-qahwa-id={qahwaId} disabled={disabled} aria-label="Add files" title="Add files" aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(value => !value)} onKeyDown={event => {
       if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); setOpen(true); }
     }}><Paperclip aria-hidden="true" /></button>
-    <input ref={photos} className="attachment-input" type="file" multiple accept="image/*" aria-label="Choose photos" tabIndex={-1} aria-hidden="true" onChange={event => { onFiles(Array.from(event.target.files ?? [])); event.currentTarget.value = ""; }} />
-    <input ref={files} className="attachment-input" type="file" multiple aria-label="Add files" tabIndex={-1} aria-hidden="true" onChange={event => { onFiles(Array.from(event.target.files ?? [])); event.currentTarget.value = ""; }} />
+    <input ref={photos} className="attachment-input" type="file" multiple accept="image/*" aria-label="Choose photos" tabIndex={-1} aria-hidden="true" onChange={event => { onFiles(Array.from(event.target.files ?? []), "photos"); event.currentTarget.value = ""; }} />
+    <input ref={files} className="attachment-input" type="file" multiple aria-label="Add files" tabIndex={-1} aria-hidden="true" onChange={event => { onFiles(Array.from(event.target.files ?? []), "files"); event.currentTarget.value = ""; }} />
     {open && <div ref={menu} id={id} className="attachment-menu" popover="manual" role="menu" aria-label="Add attachment" onKeyDown={event => {
       const items = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("button"));
       const index = items.indexOf(document.activeElement as HTMLButtonElement);

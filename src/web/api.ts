@@ -283,10 +283,22 @@ async function uploadAttachment(
   ownerId: string | undefined,
   file: File,
   onProgress: (progress: number) => void,
-  signal?: AbortSignal,
+  { signal, source }: { signal?: AbortSignal; source?: "photos" | "files" } = {},
 ): Promise<ChatAttachment> {
   const checkCancelled = () => { if (signal?.aborted) throw new DOMException("Upload cancelled", "AbortError"); };
   checkCancelled();
+  let photoBytes: Uint8Array | undefined;
+  if (source === "photos") {
+    // Start reading in the picker callback. The browser supplies a file backed
+    // by the photo provider, and later reads can fail after the preview renders.
+    try {
+      photoBytes = new Uint8Array(await file.arrayBuffer());
+    } catch (error) {
+      checkCancelled();
+      throw new Error("Couldn’t read this photo. Remove it and select it again, or add a local copy through Files.", { cause: error });
+    }
+    checkCancelled();
+  }
   const base = mode === "draft" ? `/api/task-drafts/${encodeURIComponent(ownerId ?? "")}` : mode === "task" ? `/api/tasks/${encodeURIComponent(ownerId ?? "")}` : "/api/orchestrator";
   const initiated = await request<{ attachment: ChatAttachment & { chunkBytes: number } }>(`${base}/attachments`, {
     method: "POST",
@@ -302,7 +314,8 @@ async function uploadAttachment(
     const chunkBytes = attachment.chunkBytes;
     for (let offset = 0, chunk = 0; offset < file.size; offset += chunkBytes, chunk += 1) {
       checkCancelled();
-      const bytes = new Uint8Array(await file.slice(offset, Math.min(file.size, offset + chunkBytes)).arrayBuffer());
+      const end = Math.min(file.size, offset + chunkBytes);
+      const bytes = photoBytes?.subarray(offset, end) ?? new Uint8Array(await file.slice(offset, end).arrayBuffer());
       checkCancelled();
       const result = await client.request({
         path: `/api/attachments/${encodeURIComponent(attachment.id)}/chunks/${chunk}`,
